@@ -1,0 +1,34 @@
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const {execFileSync} = require('node:child_process');
+const vm = require('node:vm');
+const root = path.resolve(__dirname, '..');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'campus-map-'));
+try {
+  for (const dir of ['builder','viewer']) fs.cpSync(path.join(root,dir),path.join(tmp,dir),{recursive:true});
+  const html = fs.readFileSync(path.join(tmp,'builder/index.html'),'utf8');
+  const script = html.match(/<script>([\s\S]+)<\/script>/)[1].replace(/\binit\(\);\s*$/, '');
+  const ctx = vm.createContext({console});
+  const fixtures = vm.runInContext(script + '\nJSON.stringify({tests:runSelfTests(),scene:(()=>{const s=parseSceneText(EMPTY_SCENE_JSON);s.buildings.push(makeBuilding({id:"demo",name:"Example Library",type:"modern",x:0,y:0,width:90,depth:40,floorCount:3}));s.buildings[0].destinations.push({id:"room-demo",kind:"room",name:"Reading Room",level:2});return JSON.parse(serializeScene(s));})()})',ctx);
+  const {tests,scene} = JSON.parse(fixtures);
+  assert(tests.length && tests.every(t=>t.pass), JSON.stringify(tests));
+  const run = (script,...args)=>execFileSync(process.execPath,[path.join(tmp,'viewer',script),...args],{stdio:'inherit'});
+  const read = ()=>JSON.parse(fs.readFileSync(path.join(tmp,'viewer/web/map.json'),'utf8'));
+  run('build-map.cjs');
+  assert.equal(read().objects.length,0);
+  const input=path.join(tmp,'example.scene.json');
+  fs.writeFileSync(input,JSON.stringify(scene));
+  run('build-map.cjs',input);
+  const data=read();
+  assert.equal(data.frames.length,4);
+  assert.equal(data.objects[0].name,'Example Library');
+  assert.equal(data.buildings[0].rooms[0].name,'Reading Room');
+  assert.equal(data.buildings[0].rooms[0].level,2);
+  assert(data.frames.every(f=>f.shapes.length && f.floor[0][2].length));
+  run('bundle-web.cjs');
+  const bundled=fs.readFileSync(path.join(tmp,'viewer/index.html'),'utf8');
+  assert.deepEqual(JSON.parse(bundled.match(/<script type="application\/json" id="campus-data">([\s\S]*?)<\/script>/)[1]),data);
+  console.log('Smoke tests passed.');
+} finally {fs.rmSync(tmp,{recursive:true,force:true});}
