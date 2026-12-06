@@ -1,6 +1,6 @@
 # Integrating a supplied campus map
 
-Read README.md and docs/integration.md first. The user's supplied version-2 scene JSON is the map's source of truth. Do not invent buildings, room names, floor numbers or coordinates. Keep it in the user's project, never publish it to this toolkit.
+Read README.md, docs/integration.md and schema/scene-v2.schema.json first. The schema is structural; the compiler parser is authoritative for semantic validation. See examples/campus.scene.json and examples/index.html for a fictional working example. The user's supplied version-2 scene JSON is the map's source of truth. Do not invent buildings, room names, floor numbers or coordinates. Keep it in the user's project, never publish it to this toolkit.
 
 Use Node.js 22+ and run:
 ```sh

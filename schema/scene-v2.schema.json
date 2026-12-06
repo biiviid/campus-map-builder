@@ -1,0 +1,576 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Campus Map Builder version 2 exported scene",
+  "description": "Structural schema for current canonical exports. The editor parser remains authoritative for cross-field and type-specific geometry checks.",
+  "type": "object",
+  "required": [
+    "version",
+    "projection",
+    "buildings",
+    "structures",
+    "areas",
+    "roads",
+    "trees",
+    "gates",
+    "props"
+  ],
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "projection": {
+      "type": "object",
+      "required": [
+        "ox",
+        "oy",
+        "s",
+        "xx",
+        "xy",
+        "yx",
+        "yy",
+        "zs"
+      ],
+      "properties": {
+        "ox": {
+          "type": "number"
+        },
+        "oy": {
+          "type": "number"
+        },
+        "s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "xx": {
+          "type": "number"
+        },
+        "xy": {
+          "type": "number"
+        },
+        "yx": {
+          "type": "number"
+        },
+        "yy": {
+          "type": "number"
+        },
+        "zs": {
+          "type": "number"
+        }
+      }
+    },
+    "buildings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "x",
+          "y",
+          "name",
+          "type",
+          "rotation",
+          "width",
+          "depth",
+          "floorHeight",
+          "towerSide",
+          "towerWidth",
+          "wingWidth",
+          "floors",
+          "destinations"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "campus",
+              "gabled",
+              "modern",
+              "guard-house",
+              "court",
+              "stage"
+            ]
+          },
+          "rotation": {
+            "type": "integer",
+            "multipleOf": 90
+          },
+          "width": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "depth": {
+            "type": "number",
+            "minimum": 6
+          },
+          "floorHeight": {
+            "type": "number",
+            "minimum": 5
+          },
+          "towerSide": {
+            "enum": [
+              "left",
+              "right"
+            ]
+          },
+          "towerWidth": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "wingWidth": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "archCount": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "integer",
+                "minimum": 1
+              }
+            ]
+          },
+          "basementCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "facadeEdges": {
+            "const": "full"
+          },
+          "doorPosition": {
+            "enum": [
+              "left",
+              "center",
+              "right"
+            ]
+          },
+          "floors": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "required": [
+                "level",
+                "windows"
+              ],
+              "properties": {
+                "level": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                },
+                "windows": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 99
+                },
+                "exterior": {
+                  "enum": [
+                    "gallery",
+                    "walled"
+                  ]
+                }
+              }
+            }
+          },
+          "destinations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "name",
+                "level"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "enum": [
+                    "room",
+                    "bathroom",
+                    "stall"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "level": {
+                  "type": "integer",
+                  "not": {
+                    "const": 0
+                  }
+                },
+                "stallType": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "frontage": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "bathroomType": {
+                  "enum": [
+                    "male",
+                    "female",
+                    "both"
+                  ]
+                },
+                "bathroomAccess": {
+                  "enum": [
+                    "",
+                    "staff",
+                    "student"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "structures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "x",
+          "y",
+          "name",
+          "type",
+          "destination",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "round-pavilion",
+              "square-pavilion",
+              "platform"
+            ]
+          },
+          "destination": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "depth": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "diameter": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "height": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "roofOverhang": {
+            "type": "number",
+            "minimum": 0
+          },
+          "wallThickness": {
+            "type": "number",
+            "minimum": 0
+          },
+          "wallHeight": {
+            "type": "number",
+            "minimum": 0
+          },
+          "openings": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "north",
+                "east",
+                "south",
+                "west"
+              ]
+            }
+          },
+          "openingWidth": {
+            "type": "number",
+            "minimum": 0
+          },
+          "roof": {
+            "enum": [
+              "cone",
+              "dome",
+              "flat",
+              "none",
+              "pyramid"
+            ]
+          },
+          "roofHeight": {
+            "type": "number",
+            "minimum": 0
+          },
+          "postCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "postSize": {
+            "type": "number",
+            "minimum": 0
+          },
+          "postHeight": {
+            "type": "number",
+            "minimum": 0
+          },
+          "stairs": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "x",
+          "y",
+          "name",
+          "width",
+          "depth"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "width": {
+            "type": "number",
+            "minimum": 2
+          },
+          "depth": {
+            "type": "number",
+            "minimum": 2
+          }
+        }
+      }
+    },
+    "roads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "x",
+          "y",
+          "width",
+          "depth"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "depth": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "trees": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "x",
+          "y",
+          "scale",
+          "rotation"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "scale": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "rotation": {
+            "type": "integer",
+            "multipleOf": 90
+          }
+        }
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "x",
+          "y",
+          "axis",
+          "scale"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "axis": {
+            "enum": [
+              "h",
+              "v"
+            ]
+          },
+          "scale": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "props": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "x",
+          "y",
+          "type",
+          "rotation"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "type": {
+            "enum": [
+              "bathroom",
+              "food-closed",
+              "food-open",
+              "table",
+              "bench",
+              "roofed-table",
+              "bust-statue",
+              "water-tank",
+              "car"
+            ]
+          },
+          "rotation": {
+            "type": "integer",
+            "multipleOf": 90
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "stallType": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "length": {
+            "type": "number",
+            "minimum": 4
+          },
+          "bathroomType": {
+            "enum": [
+              "male",
+              "female",
+              "both"
+            ]
+          },
+          "bathroomAccess": {
+            "enum": [
+              "",
+              "staff",
+              "student"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

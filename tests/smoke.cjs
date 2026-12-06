@@ -30,5 +30,16 @@ try {
   run('bundle-web.cjs');
   const bundled=fs.readFileSync(path.join(tmp,'viewer/index.html'),'utf8');
   assert.deepEqual(JSON.parse(bundled.match(/<script type="application\/json" id="campus-data">([\s\S]*?)<\/script>/)[1]),data);
+  const example = path.join(root,'examples/campus.scene.json');
+  const exampleData = JSON.parse(fs.readFileSync(example,'utf8'));
+  const editorExample = vm.runInContext('JSON.parse(EXAMPLE_SCENE_JSON)',ctx);
+  assert.equal(JSON.stringify(editorExample),JSON.stringify(exampleData));
+  run('build-map.cjs',example);
+  const demo = read();
+  assert.equal(demo.buildings.length,3);
+  assert(demo.frames.every(f=>f.shapes.length && f.floor[0][2].length));
+  assert(demo.buildings.some(b=>b.rooms.some(r=>r.name==='Robotics Lab')));
+  run('bundle-web.cjs');
+  assert.equal(fs.readFileSync(path.join(tmp,'viewer/index.html'),'utf8'),fs.readFileSync(path.join(root,'examples/viewer.html'),'utf8'));
   console.log('Smoke tests passed.');
 } finally {fs.rmSync(tmp,{recursive:true,force:true});}

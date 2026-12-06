@@ -202,6 +202,11 @@
   body.placing #layer-shapes [data-tree-id]:hover,body.placing #layer-shapes [data-gate-id]:hover,
   body.placing #layer-shapes [data-prop-id]:hover{cursor:crosshair}
   .json-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .quick-steps{padding-left:20px;font-size:13px;line-height:1.5;margin:10px 0}
+  .quick-steps li+li{margin-top:4px}
+  .scene-drop{border:1px dashed var(--on-surface-muted);border-radius:10px;padding:10px;min-height:40px}
+  .scene-drop.dragging{border-color:var(--primary);background:var(--surface)}
+  #quick-start a{color:var(--primary)}
   #json-io{
     width:100%;min-height:150px;resize:vertical;border:1px solid var(--wall-light);border-radius:12px;
     background:var(--surface);padding:9px 10px;font:500 11px/16px var(--font-mono);white-space:pre;
@@ -271,9 +276,22 @@
   <aside class="panel" aria-label="Campus map editor">
     <header class="panel-head">
       <h1>Campus Map Builder</h1>
-      <p>Find a destination or select a building to edit its directory and highlight a floor.</p>
+      <p>Create a schematic campus, add named destinations, and share a portable scene file.</p>
     </header>
     <div class="panel-body">
+      <details class="card tool-group" id="quick-start" open>
+        <summary>Getting started</summary>
+        <ol class="quick-steps"><li>Add a building in Map tools, then click it to edit its name, dimensions and floors.</li><li>Add room names under Building destinations; use Scenery for roads and outdoor assets.</li><li>Search a destination to check its floor, then download the scene JSON to share it.</li></ol>
+        <div class="json-actions">
+          <button type="button" class="btn btn-primary btn-small" id="btn-example">Load fictional example</button>
+          <button type="button" class="btn btn-secondary btn-small" id="btn-open-file">Open scene file</button>
+          <button type="button" class="btn btn-secondary btn-small" id="btn-new">New blank map</button>
+          <button type="button" class="btn btn-secondary btn-small" id="btn-save-top">Download scene JSON</button>
+        </div>
+        <input id="scene-file" type="file" accept=".json,application/json" hidden>
+        <p id="drop-zone" class="hint scene-drop" aria-live="polite">Drop a scene JSON file here, or choose Open scene file.</p>
+        <p class="hint">Files stay in your browser. <a href="https://github.com/biiviid/campus-map-builder#i-received-a-map-file-how-do-i-use-it" target="_blank" rel="noopener noreferrer">Integration instructions</a></p>
+      </details>
       <section class="card" aria-label="Destinations">
         <div class="card-head"><h2>Destinations</h2><span class="eyebrow" id="places-count"></span></div>
         <div class="field place-search"><label for="place-search">Find a room or place</label>
@@ -426,6 +444,7 @@
           <button type="button" class="btn btn-primary btn-small" id="btn-import">Import JSON</button>
         </div>
         <textarea id="json-io" spellcheck="false" aria-label="Exported or imported scene JSON" placeholder="Export the scene, or paste JSON here to import."></textarea>
+        <p class="hint">Share the downloaded JSON and the public repository link. Browser-local defaults are not file backups.</p>
         <p class="status" id="json-status" role="status" aria-live="polite"></p>
       </section>
     </div>
@@ -1434,6 +1453,9 @@ const EMPTY_SCENE_JSON = `{
   "gates": [],
   "props": []
 }`;
+
+// Fictional, opt-in tutorial scene. Never used as the startup default.
+const EXAMPLE_SCENE_JSON = "{\n  \"version\": 2,\n  \"projection\": {\n    \"ox\": 164,\n    \"oy\": 325,\n    \"s\": 0.92,\n    \"xx\": 0.88,\n    \"xy\": -0.62,\n    \"yx\": 0.27,\n    \"yy\": 0.43,\n    \"zs\": 1\n  },\n  \"buildings\": [\n    {\n      \"id\": \"library\",\n      \"name\": \"Example Library\",\n      \"type\": \"modern\",\n      \"rotation\": 0,\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 92,\n      \"depth\": 52,\n      \"floorHeight\": 15,\n      \"towerSide\": \"right\",\n      \"towerWidth\": 18,\n      \"wingWidth\": 14,\n      \"archCount\": null,\n      \"floors\": [\n        {\n          \"level\": 1,\n          \"windows\": 5\n        },\n        {\n          \"level\": 2,\n          \"windows\": 5\n        },\n        {\n          \"level\": 3,\n          \"windows\": 5\n        }\n      ],\n      \"destinations\": [\n        {\n          \"id\": \"desk\",\n          \"kind\": \"room\",\n          \"name\": \"Help Desk\",\n          \"level\": 1\n        },\n        {\n          \"id\": \"reading\",\n          \"kind\": \"room\",\n          \"name\": \"Reading Room\",\n          \"level\": 2\n        },\n        {\n          \"id\": \"archive\",\n          \"kind\": \"room\",\n          \"name\": \"Archives\",\n          \"level\": 3\n        }\n      ]\n    },\n    {\n      \"id\": \"science\",\n      \"name\": \"Science Hall\",\n      \"type\": \"gabled\",\n      \"rotation\": 0,\n      \"x\": 120,\n      \"y\": 0,\n      \"width\": 94,\n      \"depth\": 50,\n      \"floorHeight\": 15,\n      \"towerSide\": \"right\",\n      \"towerWidth\": 18,\n      \"wingWidth\": 14,\n      \"archCount\": null,\n      \"floors\": [\n        {\n          \"level\": 1,\n          \"windows\": 5\n        },\n        {\n          \"level\": 2,\n          \"windows\": 5\n        }\n      ],\n      \"destinations\": [\n        {\n          \"id\": \"lab\",\n          \"kind\": \"room\",\n          \"name\": \"Robotics Lab\",\n          \"level\": 2\n        },\n        {\n          \"id\": \"studio\",\n          \"kind\": \"room\",\n          \"name\": \"Science Studio\",\n          \"level\": 1\n        }\n      ]\n    },\n    {\n      \"id\": \"commons\",\n      \"name\": \"Student Commons\",\n      \"type\": \"modern\",\n      \"rotation\": 0,\n      \"x\": 120,\n      \"y\": 110,\n      \"width\": 84,\n      \"depth\": 48,\n      \"floorHeight\": 15,\n      \"towerSide\": \"right\",\n      \"towerWidth\": 18,\n      \"wingWidth\": 14,\n      \"archCount\": null,\n      \"floors\": [\n        {\n          \"level\": 1,\n          \"windows\": 5\n        }\n      ],\n      \"destinations\": [\n        {\n          \"id\": \"club\",\n          \"kind\": \"room\",\n          \"name\": \"Club Room\",\n          \"level\": 1\n        }\n      ]\n    }\n  ],\n  \"structures\": [],\n  \"areas\": [\n    {\n      \"id\": \"quad\",\n      \"name\": \"Garden Quad\",\n      \"x\": 0,\n      \"y\": 110,\n      \"width\": 86,\n      \"depth\": 48\n    }\n  ],\n  \"roads\": [\n    {\n      \"id\": \"road-main\",\n      \"x\": -10,\n      \"y\": 70,\n      \"width\": 238,\n      \"depth\": 16\n    }\n  ],\n  \"trees\": [\n    {\n      \"id\": \"tree-a\",\n      \"x\": 14,\n      \"y\": 120,\n      \"scale\": 1,\n      \"rotation\": 0\n    },\n    {\n      \"id\": \"tree-b\",\n      \"x\": 65,\n      \"y\": 142,\n      \"scale\": 1,\n      \"rotation\": 0\n    },\n    {\n      \"id\": \"tree-c\",\n      \"x\": 210,\n      \"y\": 101,\n      \"scale\": 1,\n      \"rotation\": 0\n    }\n  ],\n  \"gates\": [],\n  \"props\": [\n    {\n      \"id\": \"bench-a\",\n      \"type\": \"bench\",\n      \"x\": 40,\n      \"y\": 135,\n      \"rotation\": 0,\n      \"length\": 18\n    }\n  ]\n}\n";
 
 function defaultSceneStorage(storage) {
   if (storage !== undefined) return storage;
@@ -5969,6 +5991,38 @@ async function copyJson() {
   setJsonStatus("Copy failed. The JSON is selected; copy it manually.", "error");
 }
 
+function hasSceneContent() {
+  return ["buildings","structures","areas","roads","trees","gates","props"].some(key => state.scene[key].length);
+}
+
+function openSceneText(text, label) {
+  const status = document.getElementById("drop-zone");
+  try {
+    parseSceneText(text);
+    if (hasSceneContent() && !window.confirm("Replace the current map? Download your work first if you need to keep it.")) {
+      status.textContent = "Open cancelled. Current map unchanged.";
+      return;
+    }
+    document.getElementById("json-io").value = text;
+    importJson();
+    status.textContent = label + " opened. Download scene JSON to keep your edits.";
+  } catch (e) {
+    status.textContent = "Could not open scene: " + e.message;
+    setJsonStatus(e.message, "error");
+  }
+}
+
+async function openSceneFile(file) {
+  if (!file) return;
+  const status = document.getElementById("drop-zone");
+  try {
+    if (file.size > 10 * 1024 * 1024) throw Error("Scene files must be 10 MB or smaller.");
+    openSceneText(await file.text(), file.name);
+  } catch (e) {
+    status.textContent = "Could not read file: " + e.message;
+  }
+}
+
 function importJson() {
   const text = document.getElementById("json-io").value;
   try {
@@ -6277,6 +6331,16 @@ function beginViewPan(svg, e) {
 }
 
 function wireEvents() {
+  const fileInput = document.getElementById("scene-file");
+  const dropZone = document.getElementById("drop-zone");
+  document.getElementById("btn-open-file").addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", () => { const file = fileInput.files[0]; fileInput.value = ""; openSceneFile(file); });
+  document.getElementById("btn-example").addEventListener("click", () => openSceneText(EXAMPLE_SCENE_JSON, "Fictional example"));
+  document.getElementById("btn-new").addEventListener("click", () => openSceneText(EMPTY_SCENE_JSON, "Blank map"));
+  document.getElementById("btn-save-top").addEventListener("click", downloadSceneJson);
+  dropZone.addEventListener("dragover", event => { event.preventDefault(); dropZone.classList.add("dragging"); });
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragging"));
+  dropZone.addEventListener("drop", event => { event.preventDefault(); dropZone.classList.remove("dragging"); openSceneFile(event.dataTransfer.files[0]); });
   document.getElementById("place-search").addEventListener("input", renderPlaceList);
   document.getElementById("place-search").addEventListener("keydown",(event) => {
     if (event.key === "Enter") document.querySelector("#place-list button")?.click();

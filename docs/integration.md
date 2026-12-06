@@ -6,6 +6,8 @@ The editor exports a UTF-8 JSON object (scene version 2). Keep this editable fil
 
 ### Editable scene
 
+See [scene-v2.schema.json](../schema/scene-v2.schema.json) for the machine-readable structural contract. It describes current canonical exports, not every tolerated legacy input. Cross-field geometry, floor membership, unique IDs and type-specific constraints are checked by the builder parser. See [the fictional scene](../examples/campus.scene.json) and [minimal iframe integration](../examples/index.html) for complete working examples.
+
 Top-level fields:
 - version: 2
 - projection: ox, oy, s, xx, xy, yx, yy, zs (finite numeric projection parameters; s > 0 and the horizontal matrix must be invertible).

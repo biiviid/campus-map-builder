@@ -4,10 +4,11 @@ Create a campus map in a browser, export it as portable JSON, and integrate it i
 
 ## Start here
 
-1. Clone this repository or download its ZIP.
-2. Open `builder/index.html` in a modern browser. It starts blank on a fresh browser profile.
-3. Add buildings and scenery using Map tools. Assign named rooms, bathrooms and stalls to floors using Building destinations.
-4. Click **Download scene JSON** to save `campus.scene.json`. You can also copy the JSON or paste it into the editor and click Import JSON to reopen a scene.
+- [Launch the live builder](https://bivid.site/campus-map-builder/builder/), no download or installation required.
+- [Explore the fictional interactive example](https://bivid.site/campus-map-builder/example/).
+- For offline use, clone this repository or download its ZIP, then open `builder/index.html`.
+
+The builder starts blank on a fresh browser profile. Use the Getting started panel to load a fictional example, create a blank scene, open or drop a JSON file, or download your current map. Add buildings and scenery using Map tools, then assign named rooms, bathrooms and stalls to floors using Building destinations. Click **Download scene JSON** when finished.
 
 **The JSON file is the map.** Share that file and a link to this repository with whoever will integrate it. They do not need the editor, your repository, a screenshot, or a bundled HTML file. A map contains geometry and directory data, not executable search or rendering code.
 
@@ -40,6 +41,8 @@ For an automated coding agent, start with [AGENTS.md](AGENTS.md) and [the integr
 | `viewer/web/` | Reference viewer and blank compiled data |
 | `viewer/index.html` | Blank standalone reference viewer |
 | `docs/integration.md` | Map format and integration guidance |
+| `schema/scene-v2.schema.json` | Machine-readable structural schema for current exports |
+| `examples/` | Fictional scene, generated viewer and minimal iframe integration |
 | `tests/smoke.cjs` | Headless compiler and bundle smoke test |
 
 Run `node tests/smoke.cjs` from the root to exercise the blank and synthetic sample scenes without overwriting your own map files.
