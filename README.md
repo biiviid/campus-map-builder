@@ -4,11 +4,11 @@ Create a campus map in a browser, export it as portable JSON, and integrate it i
 
 ## Start here
 
-- [Launch the live builder](https://bivid.site/campus-map-builder/builder/), no download or installation required.
+- [Read the builder guide](https://bivid.site/campus-map-builder/), with setup and integration instructions.
 - [Explore the fictional interactive example](https://bivid.site/campus-map-builder/example/).
-- For offline use, clone this repository or download its ZIP, then open `builder/index.html`.
+- Fork or clone this repository, or choose **Code → Download ZIP**. Open `builder/index.html` in a browser to use the builder.
 
-The builder starts blank on a fresh browser profile. Use Build to load the fictional example or add objects, Properties to edit a selection, Find to search destinations, and Files to open, drop or create a map. Download JSON is always available. Undo and redo retain up to 50 scene changes in the current session; they do not change browser-local defaults. Add buildings and scenery using Map tools, then assign named rooms, bathrooms and stalls to floors using Building destinations. Click **Download scene JSON** when finished.
+The builder starts blank on a fresh browser profile. Use Build to add objects or load the fictional example, Properties to edit a selection, Find to search destinations, and Files to open, drop or create a map. Download JSON is always available. Undo and redo retain up to 50 scene changes in the current session; they do not change browser-local defaults. Add buildings and scenery using Map tools, then assign named rooms, bathrooms and stalls to floors using Building destinations. Click **Download scene JSON** when finished.
 
 **The JSON file is the map.** Share that file and a link to this repository with whoever will integrate it. They do not need the editor, your repository, a screenshot, or a bundled HTML file. A map contains geometry and directory data, not executable search or rendering code.
 

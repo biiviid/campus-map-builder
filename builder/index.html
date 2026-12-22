@@ -2371,18 +2371,39 @@ function treeShapes(cfg, x, y, scale, rotation) {
   shapes.push.apply(shapes, boxShapes(drawCfg, x - 2 * s, y - 2 * s, 4 * s, 4 * s, 0, 8 * s,
     { front: "#A6A9AC", side: "#8E9295", roof: "#B8BBBD" }, null));
 
-  const baseL = project(drawCfg, x - 8 * s, y + 6 * s, 7 * s);
-  const baseM = project(drawCfg, x + 7 * s, y + 7 * s, 7 * s);
-  const baseR = project(drawCfg, x + 8 * s, y - 6 * s, 7 * s);
-  const apex = project(drawCfg, x, y, 24 * s);
-  shapes.push(makePolygon([baseL, baseM, apex], "#D9DBDC"));
-  shapes.push(makePolygon([baseM, baseR, apex], "#B8BBBD"));
+  const radius = 7.5 * s;
+  const baseZ = 7 * s;
+  const topZ = 24 * s;
+  const height = topZ - baseZ;
+  const segments = 12;
+  const crown = [];
+  const apex = project(drawCfg, x, y, topZ);
+  for (let i = 0; i < segments; i++) {
+    const a0 = i * Math.PI * 2 / segments;
+    const a1 = (i + 1) * Math.PI * 2 / segments;
+    const mid = (a0 + a1) / 2;
+    const a = project(drawCfg, x + radius * Math.cos(a0), y + radius * Math.sin(a0), baseZ);
+    const b = project(drawCfg, x + radius * Math.cos(a1), y + radius * Math.sin(a1), baseZ);
+    const points = [a, b, apex];
+    if (!structureFaceVisible(points)) continue;
+    const nx = Math.cos(mid) * height;
+    const ny = Math.sin(mid) * height;
+    const fill = drawCfg.light
+      ? daylightTone(drawCfg, nx, ny, radius, "#D9DBDC", "#B8BBBD")
+      : "#D0D2D3";
+    crown.push({
+      depth: points.reduce((sum, point) => sum + point[1], 0) / points.length,
+      shape: makePolygon(points, fill)
+    });
+  }
+  crown.sort((a, b) => a.depth - b.depth);
+  shapes.push(...crown.map((face) => face.shape));
   return shapes;
 }
 
 function treeFootprint(tree) {
   const s = tree.scale === undefined ? 1 : tree.scale;
-  return rotatedFootprint(tree.x, tree.y, 16 * s, 14 * s, tree.rotation);
+  return rotatedFootprint(tree.x, tree.y, 16 * s, 16 * s, tree.rotation);
 }
 
 function smallFrontDecal(cfg, x0, x1, y, z0, z1, fill, meta) {

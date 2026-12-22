@@ -39,6 +39,20 @@ try {
   assert.equal(demo.buildings.length,3);
   assert(demo.frames.every(f=>f.shapes.length && f.floor[0][2].length));
   assert(demo.buildings.some(b=>b.rooms.some(r=>r.name==='Robotics Lab')));
+  assert.deepEqual(demo.frames.map(frame=>frame.name),['South','East','North','West']);
+  const trees=demo.objects.map((object,owner)=>({object,owner})).filter(({object})=>object.kind==='tree');
+  assert.equal(trees.length,3);
+  const treeRatios=[];
+  for (const frame of demo.frames) for (const {object,owner} of trees) {
+    const shapes=frame.shapes.filter(shape=>shape[0]===owner&&Array.isArray(shape[2]));
+    assert(shapes.length>=9,`${frame.name}: ${object.id} should have a faceted crown and trunk`);
+    const points=shapes.flatMap(shape=>Array.from({length:shape[2].length/2},(_,i)=>[shape[2][i*2],shape[2][i*2+1]]));
+    const xs=points.map(point=>point[0]),ys=points.map(point=>point[1]);
+    const ratio=(Math.max(...xs)-Math.min(...xs))/(Math.max(...ys)-Math.min(...ys));
+    assert(ratio>=0.5,`${frame.name}: ${object.id} canopy should remain broad when rotated`);
+    treeRatios.push(ratio);
+  }
+  assert(Math.max(...treeRatios)-Math.min(...treeRatios)<0.1,'Tree proportions should remain consistent in every view');
   run('bundle-web.cjs');
   assert.equal(fs.readFileSync(path.join(tmp,'viewer/index.html'),'utf8'),fs.readFileSync(path.join(root,'examples/viewer.html'),'utf8'));
   console.log('Smoke tests passed.');
