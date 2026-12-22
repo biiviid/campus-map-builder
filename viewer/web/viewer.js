@@ -79,9 +79,14 @@ function displayFrame() {
 function fit() {
   if (!frame) return;
   const [x,y,w,h] = frame.bounds;
-  const ratio = svg.clientWidth / Math.max(1, svg.clientHeight);
+  const screenWidth = svg.clientWidth;
+  const ratio = screenWidth / Math.max(1, svg.clientHeight);
   if (!ratio) return;
-  const width = Math.max(w, h * ratio);
+  const labelPadding = Math.max(12, ...labels.map(({ label }) => label.textContent.length * 3.6 + 8));
+  const width = Math.max(
+    w / Math.max(0.1, 1 - 2 * labelPadding / screenWidth),
+    h * ratio / Math.max(0.1, 1 - 2 * labelPadding * ratio / screenWidth)
+  );
   const height = width / ratio;
   home = { x: x + (w - width) / 2, y: y + (h - height) / 2, w: width, h: height };
   setLens({ ...home });

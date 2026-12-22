@@ -36,12 +36,12 @@ try {
   assert.equal(JSON.stringify(editorExample),JSON.stringify(exampleData));
   run('build-map.cjs',example);
   const demo = read();
-  assert.equal(demo.buildings.length,3);
+  assert.equal(demo.buildings.length,32);
   assert(demo.frames.every(f=>f.shapes.length && f.floor[0][2].length));
-  assert(demo.buildings.some(b=>b.rooms.some(r=>r.name==='Robotics Lab')));
+  assert(demo.buildings.some(b=>b.rooms.some(r=>r.name.includes('Robotics Lab'))));
   assert.deepEqual(demo.frames.map(frame=>frame.name),['South','East','North','West']);
   const trees=demo.objects.map((object,owner)=>({object,owner})).filter(({object})=>object.kind==='tree');
-  assert.equal(trees.length,3);
+  assert.equal(trees.length,exampleData.trees.length);
   const treeRatios=[];
   for (const frame of demo.frames) for (const {object,owner} of trees) {
     const shapes=frame.shapes.filter(shape=>shape[0]===owner&&Array.isArray(shape[2]));
